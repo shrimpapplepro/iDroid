@@ -19,6 +19,17 @@
 
 ---
 
+> **This is a fork of [tiann/iDroid](https://github.com/tiann/iDroid) for its Mac.** It is kept
+> for personal use and is not supported by the original project. What it adds:
+>
+> - macOS 27.3 (26C62), set up with Setup Assistant and an account of your own
+> - trackpad gestures, and a picture that moves up for the keyboard
+> - network drives (`smb://`) and the phone's storage in Finder
+> - a page of Mac settings: processor cores, memory, resolution and sharing
+> - the Dock's Apps, full-screen video, password boxes, Restart and Shut Down
+>
+> The downloads and links below are the original project's, without these changes.
+
 iDroid runs an unmodified iOS system on Android — up to the Home Screen and apps — natively
 on your phone's arm64 CPU, inside an ordinary app, without root or flashing. There is no CPU
 emulation and no hypervisor: a small program, `ikernel`, stands in for Apple's XNU kernel.
