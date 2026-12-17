@@ -1544,6 +1544,10 @@ func TestRefreshMacLaunchdPrunesOnce(t *testing.T) {
 			"/System/Library/LaunchAgents/com.apple.replayd.plist": map[string]any{
 				"Label": "com.apple.replayd", "MachServices": map[string]any{"com.apple.replayd": true},
 			},
+			"/System/Library/LaunchAgents/com.apple.sharingd.plist": map[string]any{
+				"Label": "com.apple.sharingd", "RunAtLoad": true, "KeepAlive": true,
+				"MachServices": map[string]any{"com.apple.sharingd": true},
+			},
 			"/System/Library/LaunchAgents/com.apple.accessibility.axassetsd.plist": map[string]any{
 				"Label": "com.apple.accessibility.axassetsd", "MachServices": map[string]any{"com.apple.axassetsd": true},
 			},
@@ -1623,6 +1627,20 @@ func TestRefreshMacLaunchdPrunesOnce(t *testing.T) {
 	stampPath := filepath.Join(root, "System/Library/xpc/.launchd.pruned")
 	if b, err := os.ReadFile(stampPath); err != nil || string(b) != macLaunchdPruneVersion {
 		t.Fatalf("stamp = %q (%v), want %q", b, err, macLaunchdPruneVersion)
+	}
+	// Finder's sidebar asks sharingd for the connected servers: it is started when asked for.
+	var pruned struct{ LaunchDaemons map[string]map[string]any }
+	if b, err := os.ReadFile(cachePath); err != nil {
+		t.Fatal(err)
+	} else if _, err := plist.Unmarshal(b, &pruned); err != nil {
+		t.Fatal(err)
+	}
+	sharingd := pruned.LaunchDaemons["/System/Library/LaunchAgents/com.apple.sharingd.plist"]
+	if sharingd["MachServices"] == nil {
+		t.Errorf("com.apple.sharingd = %v, want its job kept", sharingd)
+	}
+	if sharingd["RunAtLoad"] != nil || sharingd["KeepAlive"] != nil {
+		t.Errorf("com.apple.sharingd = %v, want it on demand only", sharingd)
 	}
 	for _, rel := range []string{
 		"System/Library/LaunchDaemons",

@@ -719,6 +719,9 @@ var macCoreAgents = map[string]bool{
 // crash-loop in the guest even when poked on demand.
 // com.apple.chronod is deliberately absent: it is required by WidgetKit and lives in
 // macCoreAgents above.
+//
+// com.apple.sharingd is not one of them: Finder asks it which servers are connected, and
+// without it a mounted network volume is never in the sidebar.
 var macDisabledAgents = map[string]bool{
 	"dev.idroid.macos.desktop":                               true,
 	"com.apple.Siri":                                         true,
@@ -732,7 +735,6 @@ var macDisabledAgents = map[string]bool{
 	"com.apple.campo":                                        true,
 	"com.apple.SoftwareUpdateNotificationManager":            true,
 	"com.apple.softwareupdate_notify_agent":                  true,
-	"com.apple.sharingd":                                     true,
 	"com.apple.cloudd":                                       true,
 	"com.apple.bird":                                         true,
 	"com.apple.itunescloudd":                                 true,
@@ -817,7 +819,7 @@ func macJobProgram(job map[string]any) string {
 	return ""
 }
 
-const macLaunchdPruneVersion = "mac-7\n"
+const macLaunchdPruneVersion = "mac-8\n"
 
 // applyMacLaunchdPruning prunes System launchd jobs, removes legacy desktop backdrop
 // helper artifacts on upgrade, and writes the prune version stamp only once all writes succeed.
